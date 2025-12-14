@@ -1,4 +1,5 @@
 import pandas as pd
+from sklearn.model_selection import train_test_split
 import unittest
 import os
 
@@ -65,9 +66,20 @@ def get_image_bBoxes(imgName):
     return image_details_dict[imgName].get_bBoxes()
 
 
+def split_into_train_valid_dataset(train_percent=0.8):
+    dataframe = pd.DataFrame.from_dict(image_details_dict.keys())
+
+    return train_test_split(dataframe, train_size=train_percent)
+
+
+def split_train_into_train_valid_dataset(file_name, train_percent=0.8):
+    dataframe = pd.DataFrame(pd.read_csv(file_name))
+
+    return train_test_split(dataframe, train_size=train_percent)
+
+
 class Test_ImageDetails(unittest.TestCase):
     def setUp(self):
-        print("--------- Running setup")
         # Make sure the dict is cleared between each test.
         image_details_dict.clear()
 
@@ -202,6 +214,22 @@ class Test_ImageDetails(unittest.TestCase):
             ],
             get_image_bBoxes("10004.jpg"),
         )
+
+    def test_split_train_into_train_valid_dataset(self):
+        train_data_keys, valid_data_keys = split_train_into_train_valid_dataset(
+            "./testdata/train_sample_large.csv", train_percent=0.9
+        )
+        self.assertEqual(89, len(train_data_keys))
+        self.assertEqual(10, len(valid_data_keys))
+        print(valid_data_keys)
+
+        print(valid_data_keys.to_numpy())
+
+        train_data_keys, valid_data_keys = split_train_into_train_valid_dataset(
+            "./testdata/train_sample_large.csv", train_percent=0.6
+        )
+        self.assertEqual(59, len(train_data_keys))
+        self.assertEqual(40, len(valid_data_keys))
 
 
 if __name__ == "__main__":
