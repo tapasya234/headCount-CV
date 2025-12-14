@@ -4,3 +4,4 @@ keras
 pandas
 opencv-contrib-python
 matplotlib
+scikit-learn
